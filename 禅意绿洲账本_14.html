@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>禅意绿洲 · 智能账本</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0c0e0d;--s1:#141714;--s2:#1c201c;--s3:#222822;
+  --border:#2a302a;--gold:#c9a84c;--gold2:#e8c96a;
+  --green:#4caf7d;--red:#e07070;--blue:#6090d0;--purple:#9070d0;--orange:#d4844a;
+  --text:#e8ede8;--text2:#8a9a8a;--r:10px;
+}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0a140c,#141714);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-size:17px;font-weight:700;color:var(--gold);}
+.logo small{display:block;font-size:9px;color:var(--text2);letter-spacing:2px;}
+.hdate{font-size:11px;color:var(--text2);text-align:right;line-height:1.5;}
+
+/* TABS */
+.tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:57px;z-index:99;}
+.tab{padding:10px 12px;cursor:pointer;color:var(--text2);font-size:12px;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;flex-shrink:0;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+.pg{padding:12px;max-width:640px;margin:0 auto;}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:10px;}
+.ctitle{font-size:10px;color:var(--text2);letter-spacing:1.5px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border);}
+.sec{font-size:11px;color:var(--text2);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+/* FORM ELEMENTS */
+input,select,textarea{background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:9px 11px;font-size:14px;font-family:'Noto Sans SC',sans-serif;width:100%;outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+label{font-size:11px;color:var(--text2);display:block;margin-bottom:4px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fg{display:flex;flex-direction:column;}
+.fg.full{grid-column:1/-1;}
+
+/* EMPLOYEE BUTTONS */
+.emp-row{display:flex;gap:7px;flex-wrap:wrap;}
+.ebtn{padding:8px 15px;border-radius:20px;border:1px solid var(--border);background:var(--s2);color:var(--text2);cursor:pointer;font-size:13px;transition:all .2s;}
+.ebtn.sel{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold);}
+.ebtn.owner{border-style:dashed;}
+.ebtn.owner.sel{background:rgba(144,112,208,.15);border-color:var(--purple);color:var(--purple);}
+
+/* SERVICE GRID */
+.cat-row{display:flex;gap:6px;margin-bottom:10px;}
+.cbtn{padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:var(--s2);color:var(--text2);cursor:pointer;font-size:13px;transition:all .2s;}
+.cbtn.sel{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.1);}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.svc{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--s2);cursor:pointer;transition:all .2s;}
+.svc:hover,.svc.sel{background:rgba(201,168,76,.1);border-color:var(--gold);}
+.svc-n{font-size:12px;}.svc-d{font-size:10px;color:var(--text2);margin-top:1px;}
+.svc-p{font-size:17px;font-weight:700;color:var(--gold);margin-top:3px;}
+
+/* PAY BUTTONS */
+.pay-row{display:flex;gap:7px;}
+.pbtn{flex:1;padding:9px;border-radius:7px;border:1px solid var(--border);background:var(--s2);color:var(--text2);cursor:pointer;text-align:center;font-size:13px;transition:all .2s;}
+.pbtn.sel{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold);}
+
+/* TIP SECTION */
+.tip-box{background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:12px;margin-top:4px;}
+.tip-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.tip-row:last-child{margin-bottom:0;}
+.tip-label{font-size:13px;min-width:70px;}
+.tip-row input{flex:1;text-align:right;}
+
+/* PREVIEW */
+.preview{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:6px;align-items:center;background:var(--s2);border-radius:8px;padding:12px 14px;margin:10px 0;}
+.pv{text-align:center;}.pvl{font-size:10px;color:var(--text2);margin-bottom:3px;}
+.pvv{font-size:17px;font-weight:700;}.pvd{width:1px;height:32px;background:var(--border);}
+
+/* SUBMIT */
+.btn-sub{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:var(--r);color:#0c0e0d;font-size:15px;font-weight:700;cursor:pointer;font-family:'Noto Sans SC',sans-serif;margin-top:4px;transition:opacity .2s;}
+.btn-sub:disabled{opacity:.35;cursor:not-allowed;}
+
+/* BADGES */
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;margin-left:4px;}
+.b-cash{background:rgba(76,175,125,.15);color:var(--green);}
+.b-card{background:rgba(96,144,208,.15);color:var(--blue);}
+.b-owner{background:rgba(144,112,208,.15);color:var(--purple);}
+.b-early{background:rgba(201,168,76,.15);color:var(--gold);}
+
+/* RECORDS */
+.rec{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden;}
+.rec-main{padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;}
+.rec-svc{font-size:14px;font-weight:500;margin-bottom:3px;}
+.rec-meta{font-size:11px;color:var(--text2);line-height:1.7;}
+.rec-r{text-align:right;}
+.rec-amt{font-size:17px;font-weight:700;color:var(--gold);}
+.rec-det{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.7;}
+.rec-actions{display:flex;border-top:1px solid var(--border);}
+.rec-btn{flex:1;padding:8px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;transition:all .2s;border-right:1px solid var(--border);}
+.rec-btn:last-child{border-right:none;}
+.rec-btn:hover{background:var(--s2);}
+.rec-btn.edit:hover{color:var(--gold);}
+.rec-btn.del:hover{color:var(--red);}
+
+/* STATS */
+.stat-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.stat-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px;}
+.stat-g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.stat-c{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:12px;}
+.sl{font-size:10px;color:var(--text2);margin-bottom:3px;}
+.sv{font-size:20px;font-weight:700;}
+
+/* SETTLE CARD */
+.settle-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+.settle-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.settle-name{font-size:15px;font-weight:600;}
+.detail-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(42,48,42,.5);font-size:12px;}
+.detail-row:last-child{border-bottom:none;}
+.net-result{border-radius:8px;padding:12px;text-align:center;margin-top:10px;}
+
+/* MONTHLY P&L */
+.pl-bar{height:8px;border-radius:4px;background:var(--s2);overflow:hidden;margin-top:5px;}
+.pl-fill{height:100%;border-radius:4px;transition:width .5s;}
+
+/* FILTER */
+.filt-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.fbtn{padding:7px 11px;border-radius:6px;border:1px solid var(--border);background:var(--s1);color:var(--text2);cursor:pointer;font-size:12px;transition:all .2s;}
+.fbtn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.1);}
+
+/* EDIT MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.modal-btns{display:flex;gap:8px;margin-top:12px;}
+.mbtn{flex:1;padding:11px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:'Noto Sans SC',sans-serif;}
+.mbtn-save{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0c0e0d;}
+.mbtn-cancel{background:var(--s2);color:var(--text2);}
+
+/* MISC */
+.empty{text-align:center;padding:36px 16px;color:var(--text2);line-height:2.2;}
+.info-box{background:rgba(96,144,208,.07);border:1px solid rgba(96,144,208,.2);border-radius:8px;padding:10px 12px;font-size:11px;color:#90b0e0;line-height:1.8;margin-top:10px;}
+.warn-box{background:rgba(224,112,112,.07);border:1px solid rgba(224,112,112,.2);border-radius:8px;padding:10px 12px;font-size:11px;color:#e09090;line-height:1.8;margin-top:10px;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#0c0e0d;padding:11px 24px;border-radius:24px;font-weight:700;font-size:13px;transition:transform .3s;z-index:999;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.owner-note{background:rgba(144,112,208,.08);border:1px solid rgba(144,112,208,.25);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--purple);margin-top:8px;line-height:1.6;}
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.5);}
+textarea{resize:vertical;min-height:60px;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">✦ 禅意绿洲 <small>ZEN OASIS · 智能账本</small></div>
+  <div class="hdate" id="hdate"></div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="sw('entry')">📋 录单</div>
+  <div class="tab" onclick="sw('scan')">📷 拍照录单</div>
+  <div class="tab" onclick="sw('today')">📄 今日</div>
+  <div class="tab" onclick="sw('settle')">💵 结算</div>
+  <div class="tab" onclick="sw('report')">📊 报表</div>
+  <div class="tab" onclick="sw('cashflow')">💰 收支</div>
+  <div class="tab" onclick="sw('expense')">🧾 支出</div>
+  <div class="tab" onclick="sw('setup')">⚙️ 设置</div>
+</div>
+<div class="pg" id="app"></div>
+<div id="modalArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// 服务菜单
+// ══════════════════════════════════════════
+const MENUS={
+  massage:[
+    {id:'m1',n:'颈肩按摩',d:'20分钟',p:24},
+    {id:'m2',n:'局部理疗',d:'30分钟',p:44},
+    {id:'m3',n:'经典全身',d:'45分钟',p:58},
+    {id:'m4',n:'全身推拿',d:'60分钟',p:69},
+    {id:'m5',n:'深层组织',d:'90分钟',p:94},
+    {id:'m6',n:'足部+全身套餐',d:'30+60分钟',p:89},
+    {id:'m7',n:'泰式/夏威夷 60分钟',d:'60分钟',p:79},
+    {id:'m8',n:'泰式/夏威夷 90分钟',d:'90分钟',p:109},
+    {id:'m9',n:'极致禅悦',d:'120分钟',p:139},
+    {id:'m10',n:'情侣套餐 60分钟',d:'60分钟',p:139},
+    {id:'m11',n:'情侣套餐 90分钟',d:'90分钟',p:199},
+    {id:'m12',n:'四手按摩',d:'60分钟',p:139},
+  ],
+  foot:[
+    {id:'f1',n:'快速恢复足疗',d:'30分钟',p:35},
+    {id:'f2',n:'平衡足底按摩',d:'45分钟',p:50},
+    {id:'f3',n:'经典足部理疗',d:'60分钟',p:60},
+    {id:'f4',n:'极致禅悦足疗',d:'80分钟',p:85},
+  ]
+};
+const EARLY_IDS=['f3','f4'];
+const EARLY_DISC=10;
+const EARLY_CUT='11:00';
+
+const EXP_FIXED=[
+  {cat:'🏠 房租',n:'月租金（含水电垃圾）',amt:3655},
+  {cat:'⚡ 水电气',n:'电费',amt:200},
+  {cat:'⚡ 水电气',n:'煤气费',amt:200},
+  {cat:'⚡ 水电气',n:'电信/网络',amt:100},
+  {cat:'💳 刷卡处理',n:'Elavon月费',amt:55},
+  {cat:'🚗 车辆70%',n:'车贷分期（70%）',amt:277.90},
+  {cat:'🚗 车辆70%',n:'车险（70%）',amt:113.87},
+  {cat:'📢 广告',n:'谷歌广告（月均）',amt:366},
+  {cat:'📢 广告',n:'谷歌地图广告',amt:240},
+  {cat:'🧴 耗材',n:'精油耗材（月均）',amt:250},
+];
+
+// ══════════════════════════════════════════
+// 数据库
+// ══════════════════════════════════════════
+const KEY='zen_v4';
+let db={
+  employees:[
+    {name:'Tina',isOwner:false},
+    {name:'Annie',isOwner:false},
+    {name:'Nina（我）',isOwner:true},
+  ],
+  records:[],
+  extraExpenses:[],
+  nextId:1,nextExpId:1
+};
+function loadDb(){try{const s=localStorage.getItem(KEY);if(s)db=JSON.parse(s);}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){alert('保存失败');}}
+loadDb();
+
+// ══════════════════════════════════════════
+// 工具函数
+// ══════════════════════════════════════════
+function today(){
+  const n=new Date();
+  return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+}
+function fmtCN(d){const p=d.split('-');return parseInt(p[1])+'月'+parseInt(p[2])+'日';}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function isEarly(id,ti){
+  if(!EARLY_IDS.includes(id)||!ti)return false;
+  return ti<EARLY_CUT;
+}
+function getSvc(id){
+  for(const cat of Object.values(MENUS)){const s=cat.find(x=>x.id===id);if(s)return s;}
+  return null;
+}
+
+// ══════════════════════════════════════════
+// 录单状态（不触发重渲染的输入）
+// ══════════════════════════════════════════
+let tab='entry',cat='massage';
+let ef={ // entry form state
+  emp:null,svcId:null,
+  customSvc:'',ext:'',
+  tipCash:'',tipCard:'',
+  payment:'现金',
+  timeIn:'',timeOut:'',
+  client:'',date:today()
+};
+
+// ══════════════════════════════════════════
+// 主渲染
+// ══════════════════════════════════════════
+function sw(t){
+  tab=t;
+  document.querySelectorAll('.tab').forEach((el,i)=>
+    el.classList.toggle('active',['entry','scan','today','settle','report','cashflow','expense','setup'][i]===t));
+  render();
+}
+
+function render(){
+  const now=new Date();
+  document.getElementById('hdate').textContent=
+    now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日\n'+
+    ['周日','周一','周二','周三','周四','周五','周六'][now.getDay()];
+  document.getElementById('app').innerHTML=
+    tab==='entry'?rEntry():
+    tab==='scan'?rScan():
+    tab==='today'?rToday():
+    tab==='settle'?rSettle():
+    tab==='report'?rReport():
+    tab==='cashflow'?rCashflow():
+    tab==='expense'?rExpense():
+    rSetup();
+}
+
+// ══════════════════════════════════════════
+// 录单页面
+// ══════════════════════════════════════════
+function rEntry(){
+  const emp=db.employees.find(e=>e.name===ef.emp);
+  const isOwner=emp&&emp.isOwner;
+  const sel=getSvc(ef.svcId);
+  const early=sel&&isEarly(ef.svcId,ef.timeIn);
+  const baseP=sel?sel.p:0;
+  const earlyP=early?baseP-EARLY_DISC:baseP;
+  const svcAmt=ef.customSvc!==''?parseFloat(ef.customSvc)||0:earlyP;
+  const extAmt=parseFloat(ef.ext)||0;
+  const tCash=parseFloat(ef.tipCash)||0;
+  const tCard=parseFloat(ef.tipCard)||0;
+  const tipTotal=tCash+tCard;
+  const collected=svcAmt+extAmt+tipTotal;
+  const empGets=(svcAmt+extAmt)*0.5+tipTotal;
+  const shopGets=(svcAmt+extAmt)*0.5;
+  const canSub=ef.emp&&ef.svcId&&svcAmt>0;
+
+  return`
+  <div class="card">
+    <div class="ctitle">👤 做单员工</div>
+    <div class="emp-row">
+      ${db.employees.map(e=>`
+        <div class="ebtn ${e.isOwner?'owner':''} ${ef.emp===e.name?'sel':''}"
+          onclick="ef.emp='${e.name.replace(/'/g,"\\'")}';render()">
+          ${e.name}${e.isOwner?' 👑':''}
+        </div>`).join('')}
+    </div>
+    ${isOwner?`<div class="owner-note">📌 老板模式：无现金支出，仅税务存档</div>`:''}
+  </div>
+
+  <div class="card">
+    <div class="ctitle">📅 日期 & 客人信息</div>
+    <div class="frow" style="margin-bottom:8px;">
+      <div class="fg">
+        <label>服务日期</label>
+        <input type="date" id="ef_date" value="${ef.date}"
+          style="${ef.date!==today()?'border-color:var(--orange)':''}"
+          onchange="ef.date=this.value;render()">
+      </div>
+      <div class="fg">
+        <label>客人姓名（备注）</label>
+        <input type="text" id="ef_client" placeholder="Jason / Matt..." value="${ef.client}"
+          oninput="ef.client=this.value">
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label>开始时间</label>
+        <input type="time" id="ef_tin" value="${ef.timeIn}"
+          onchange="ef.timeIn=this.value;render()">
+      </div>
+      <div class="fg">
+        <label>结束时间</label>
+        <input type="time" id="ef_tout" value="${ef.timeOut}"
+          oninput="ef.timeOut=this.value">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">💆 服务项目</div>
+    <div class="cat-row">
+      <div class="cbtn ${cat==='massage'?'sel':''}"
+        onclick="cat='massage';ef.svcId=null;ef.customSvc='';render()">💆 身体按摩</div>
+      <div class="cbtn ${cat==='foot'?'sel':''}"
+        onclick="cat='foot';ef.svcId=null;ef.customSvc='';render()">🦶 足底反射</div>
+    </div>
+    ${cat==='foot'&&ef.timeIn&&isEarly('f3',ef.timeIn)?`
+    <div style="background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);border-radius:7px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--gold);">
+      🌅 早鸟优惠激活！60分钟&80分钟各减$${EARLY_DISC}
+    </div>`:''}
+    <div class="svc-grid">
+      ${MENUS[cat].map(s=>{
+        const hasE=EARLY_IDS.includes(s.id)&&isEarly(s.id,ef.timeIn);
+        return`<div class="svc ${ef.svcId===s.id?'sel':''}"
+          onclick="ef.svcId='${s.id}';ef.customSvc='';render()">
+          <div class="svc-n">${s.n}</div>
+          <div class="svc-d">${s.d}</div>
+          ${hasE?`<div style="display:flex;align-items:baseline;gap:5px;margin-top:3px;">
+            <div class="svc-p" style="font-size:18px;">$${s.p-EARLY_DISC}</div>
+            <div style="text-decoration:line-through;font-size:11px;color:var(--text2);">$${s.p}</div>
+          </div>
+          <div style="font-size:10px;color:var(--gold);">🌅 -$${EARLY_DISC}</div>`
+          :`<div class="svc-p">$${s.p}</div>`}
+        </div>`;}).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">💰 费用明细</div>
+
+    <div style="margin-bottom:10px;">
+      <label>服务费 <span style="font-size:10px;color:var(--blue);">（五五分）</span>
+        ${early?`<span style="font-size:10px;color:var(--gold);margin-left:6px;">🌅早鸟优惠已减$${EARLY_DISC}，原价$${baseP}</span>`:''}
+      </label>
+      <input type="number" id="ef_svc" placeholder="${earlyP||0}" value="${ef.customSvc}"
+        oninput="ef.customSvc=this.value">
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>加时费 <span style="font-size:10px;color:var(--blue);">（五五分）</span></label>
+      <input type="number" id="ef_ext" placeholder="0" value="${ef.ext}"
+        oninput="ef.ext=this.value">
+    </div>
+
+    <div class="tip-box">
+      <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:10px;">
+        🎁 小费 Tip &nbsp;<span style="font-size:10px;font-weight:400;color:var(--text2);">100% 归员工</span>
+      </div>
+      <div class="tip-row">
+        <div class="tip-label" style="color:var(--green);">💵 现金小费</div>
+        <input type="number" id="ef_tipcash" placeholder="0" value="${ef.tipCash}"
+          oninput="ef.tipCash=this.value">
+      </div>
+      <div class="tip-row">
+        <div class="tip-label" style="color:var(--blue);">💳 刷卡小费</div>
+        <input type="number" id="ef_tipcard" placeholder="0" value="${ef.tipCard}"
+          oninput="ef.tipCard=this.value">
+      </div>
+      ${tipTotal>0?`<div style="display:flex;justify-content:space-between;padding-top:8px;margin-top:6px;border-top:1px solid rgba(201,168,76,.2);font-size:12px;">
+        <span style="color:var(--text2);">小费合计</span>
+        <span style="font-weight:700;color:var(--gold);">$${tipTotal.toFixed(2)}</span>
+      </div>`:''}
+    </div>
+
+    <div style="margin-top:12px;">
+      <label>服务费收款方式</label>
+      <div class="pay-row">
+        <div class="pbtn ${ef.payment==='现金'?'sel':''}"
+          onclick="ef.payment='现金';render()">💵 现金</div>
+        <div class="pbtn ${ef.payment==='刷卡'?'sel':''}"
+          onclick="ef.payment='刷卡';render()">💳 刷卡</div>
+      </div>
+    </div>
+  </div>
+
+  ${svcAmt>0?`
+  <div class="preview">
+    <div class="pv">
+      <div class="pvl">实收总额</div>
+      <div class="pvv" style="color:var(--gold)">$${collected.toFixed(0)}</div>
+    </div>
+    <div class="pvd"></div>
+    <div class="pv">
+      <div class="pvl">${isOwner?'老板所得':'付给员工'}</div>
+      <div class="pvv" style="color:${isOwner?'var(--purple)':'var(--green)'}">$${empGets.toFixed(2)}</div>
+    </div>
+    <div class="pvd"></div>
+    <div class="pv">
+      <div class="pvl">店铺所得</div>
+      <div class="pvv" style="color:var(--blue)">$${shopGets.toFixed(2)}</div>
+    </div>
+  </div>`:''}
+
+  ${quickTemplates.length>0?`
+  <div style="margin-bottom:8px;">
+    <div style="font-size:11px;color:var(--text2);margin-bottom:6px;">⚡ 快捷套用</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      ${quickTemplates.map((t,i)=>`<button onclick="applyTemplate(${i})" style="padding:6px 13px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);border-radius:14px;color:var(--gold);cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;">⚡ ${t.name}</button>`).join('')}
+    </div>
+  </div>`:''}
+
+  <button class="btn-sub" ${!canSub?'disabled':''} onclick="submitEntry()">
+    ✓ 确认录单
+  </button>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button onclick="viewDate=ef.date;sw('today')"
+      style="flex:1;padding:10px;background:transparent;border:1px solid var(--border);border-radius:var(--r);color:var(--text2);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;">
+      📄 查看 ${fmtCN(ef.date)} 的全部记录
+    </button>
+    <button onclick="saveAsTemplate()"
+      style="padding:10px 14px;background:transparent;border:1px solid rgba(201,168,76,.3);border-radius:var(--r);color:var(--gold);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;" title="保存为快捷模板">
+      ⚡ 存模板
+    </button>
+  </div>`;
+}
+
+function submitEntry(){
+  // 从DOM读最新值（防止状态不同步）
+  ef.client=document.getElementById('ef_client')?.value||ef.client;
+  ef.timeOut=document.getElementById('ef_tout')?.value||ef.timeOut;
+  ef.tipCash=document.getElementById('ef_tipcash')?.value||ef.tipCash;
+  ef.tipCard=document.getElementById('ef_tipcard')?.value||ef.tipCard;
+  ef.customSvc=document.getElementById('ef_svc')?.value||ef.customSvc;
+  ef.ext=document.getElementById('ef_ext')?.value||ef.ext;
+
+  const sel=getSvc(ef.svcId);
+  const emp=db.employees.find(e=>e.name===ef.emp);
+  const early=isEarly(ef.svcId,ef.timeIn);
+  const baseP=sel.p;
+  const earlyP=early?baseP-EARLY_DISC:baseP;
+  const svcAmt=ef.customSvc!==''?parseFloat(ef.customSvc)||earlyP:earlyP;
+  const extAmt=parseFloat(ef.ext)||0;
+  const tCash=parseFloat(ef.tipCash)||0;
+  const tCard=parseFloat(ef.tipCard)||0;
+  const tipTotal=tCash+tCard;
+
+  db.records.unshift({
+    id:db.nextId++,
+    employee:ef.emp, isOwner:emp.isOwner,
+    client:ef.client, svcId:ef.svcId,
+    svcName:sel.n+(early?' 🌅':''),
+    svcDur:sel.d, category:cat,
+    svcAmt, extAmt,
+    tipCash:tCash, tipCard:tCard, tipAmt:tipTotal,
+    payment:ef.payment,
+    earlyBird:early, originalPrice:early?baseP:null,
+    totalCollected:svcAmt+extAmt+tipTotal,
+    commission:(svcAmt+extAmt)*0.5,
+    empPayout:(svcAmt+extAmt)*0.5+tipTotal,
+    shopNet:(svcAmt+extAmt)*0.5,
+    timeIn:ef.timeIn, timeOut:ef.timeOut,
+    date:ef.date||today(), ts:Date.now()
+  });
+  save();
+  // 保留日期和员工，只清空单次录入的内容
+  const keepDate=ef.date;
+  const keepEmp=ef.emp;
+  ef={emp:keepEmp,svcId:null,customSvc:'',ext:'',tipCash:'',tipCard:'',
+      payment:'现金',timeIn:'',timeOut:'',client:'',date:keepDate};
+  toast('✓ 录单成功！日期保持 '+fmtCN(keepDate));
+  render();
+}
+
+// ══════════════════════════════════════════
+// 流水查看（按日期，可选任意日期）
+// ══════════════════════════════════════════
+let viewDate=today();
+
+function rToday(){
+  const recs=db.records.filter(r=>r.date===viewDate);
+  const total=recs.reduce((s,r)=>s+r.totalCollected,0);
+  const shop=recs.reduce((s,r)=>s+r.shopNet,0);
+  const tips=recs.reduce((s,r)=>s+r.tipAmt,0);
+  const tCash=recs.reduce((s,r)=>s+(r.tipCash||0),0);
+  const tCard=recs.reduce((s,r)=>s+(r.tipCard||0),0);
+  const svcCash=recs.filter(r=>r.payment==='现金').reduce((s,r)=>s+r.svcAmt+(r.extAmt||0),0);
+  const svcCard=recs.filter(r=>r.payment==='刷卡').reduce((s,r)=>s+r.svcAmt+(r.extAmt||0),0);
+  const isToday=viewDate===today();
+
+  return`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+    <div style="font-size:17px;font-weight:700;">📄 流水记录</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button onclick="viewDate=today();render()"
+        style="padding:6px 12px;border-radius:6px;border:1px solid ${isToday?'var(--gold)':'var(--border)'};background:${isToday?'rgba(201,168,76,.15)':'var(--s2)'};color:${isToday?'var(--gold)':'var(--text2)'};cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;">
+        今天
+      </button>
+      <input type="date" value="${viewDate}"
+        onchange="viewDate=this.value;render()"
+        style="padding:6px 10px;font-size:12px;border-radius:6px;background:var(--s2);border:1px solid ${!isToday?'var(--gold)':'var(--border)'};color:${!isToday?'var(--gold)':'var(--text)'};">
+    </div>
+  </div>
+  <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text2);margin-bottom:12px;">
+    💡 选择日期查看该天记录 · 每条记录下方都有 <strong style="color:var(--gold);">✏️ 修改这条记录</strong> 按钮
+  </div>
+  ${!isToday?`<div style="background:rgba(212,132,74,.08);border:1px solid rgba(212,132,74,.3);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--orange);margin-bottom:10px;">
+    📅 正在查看 ${fmtCN(viewDate)} 的记录
+  </div>`:''}
+  <div class="stat-g">
+    <div class="stat-c"><div class="sl">总营业额</div><div class="sv" style="color:var(--gold)">$${total.toFixed(0)}</div></div>
+    <div class="stat-c"><div class="sl">店铺所得</div><div class="sv" style="color:var(--blue)">$${shop.toFixed(0)}</div></div>
+  </div>
+  <div class="stat-g">
+    <div class="stat-c"><div class="sl">💵 服务现金</div><div class="sv" style="color:var(--green);font-size:17px;">$${svcCash.toFixed(0)}</div></div>
+    <div class="stat-c"><div class="sl">💳 服务刷卡</div><div class="sv" style="color:var(--blue);font-size:17px;">$${svcCard.toFixed(0)}</div></div>
+  </div>
+  ${tips>0?`<div class="stat-g">
+    <div class="stat-c"><div class="sl">💵 小费现金</div><div class="sv" style="color:var(--green);font-size:17px;">$${tCash.toFixed(0)}</div></div>
+    <div class="stat-c"><div class="sl">💳 小费刷卡</div><div class="sv" style="color:var(--blue);font-size:17px;">$${tCard.toFixed(0)}</div></div>
+  </div>`:''}
+  ${recs.length===0?`<div class="empty">🌿<br>${fmtCN(viewDate)}没有记录<br><small>可以在【录单】页面选择该日期补录</small></div>`:''}
+  ${recs.map(r=>recCard(r)).join('')}`;
+}
+
+function recCard(r){
+  const tipStr=r.tipAmt>0?
+    `小费：${r.tipCash>0?'💵$'+r.tipCash:''}${r.tipCard>0?' 💳$'+r.tipCard:''}<br>`:'';
+  return`
+  <div class="rec">
+    <div class="rec-main">
+      <div>
+        <div class="rec-svc">${r.svcName}
+          <span class="badge ${r.payment==='现金'?'b-cash':'b-card'}">${r.payment}</span>
+          ${r.isOwner?'<span class="badge b-owner">老板</span>':''}
+        </div>
+        <div class="rec-meta">
+          👤 ${r.employee}${r.client?' · '+r.client:''}
+          ${r.timeIn?' · ⏰ '+r.timeIn+(r.timeOut?' – '+r.timeOut:''):''}
+          · ${r.svcDur} · ${fmtCN(r.date)}
+        </div>
+      </div>
+      <div class="rec-r">
+        <div class="rec-amt">$${r.totalCollected.toFixed(0)}</div>
+        <div class="rec-det">
+          服务$${r.svcAmt}${r.extAmt>0?' 加时$'+r.extAmt:''}<br>
+          ${tipStr}
+          ${r.isOwner
+            ?`<span style="color:var(--purple)">老板所得$${r.empPayout.toFixed(2)}</span>`
+            :`付员工<span style="color:var(--green)">$${r.empPayout.toFixed(2)}</span>`}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;border-top:1px solid var(--border);">
+      <button onclick="editRec(${r.id})"
+        style="flex:1;padding:10px;background:rgba(201,168,76,.08);border:none;border-right:1px solid var(--border);color:var(--gold);cursor:pointer;font-size:13px;font-family:'Noto Sans SC',sans-serif;font-weight:500;">
+        ✏️ 修改这条记录
+      </button>
+      <button onclick="delRec(${r.id})"
+        style="padding:10px 16px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:13px;font-family:'Noto Sans SC',sans-serif;">
+        🗑
+      </button>
+    </div>
+  </div>`;
+}
+
+function delRec(id){
+  if(!confirm('确认删除？'))return;
+  db.records=db.records.filter(r=>r.id!==id);
+  save();render();
+}
+
+// ══════════════════════════════════════════
+// 修改记录弹窗
+// ══════════════════════════════════════════
+function editRec(id){
+  const r=db.records.find(x=>x.id===id);
+  if(!r)return;
+  document.getElementById('modalArea').innerHTML=`
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-title">✏️ 修改记录 — ${r.svcName}</div>
+      <div style="margin-bottom:10px;">
+        <label>客人姓名</label>
+        <input type="text" id="m_client" value="${r.client||''}">
+      </div>
+      <div class="frow" style="margin-bottom:10px;">
+        <div class="fg"><label>服务日期</label><input type="date" id="m_date" value="${r.date}"></div>
+        <div class="fg"><label>员工</label>
+          <select id="m_emp">
+            ${db.employees.map(e=>`<option value="${e.name}" ${e.name===r.employee?'selected':''}>${e.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="frow" style="margin-bottom:10px;">
+        <div class="fg"><label>开始时间</label><input type="time" id="m_tin" value="${r.timeIn||''}"></div>
+        <div class="fg"><label>结束时间</label><input type="time" id="m_tout" value="${r.timeOut||''}"></div>
+      </div>
+      <div class="frow" style="margin-bottom:10px;">
+        <div class="fg"><label>服务费 $</label><input type="number" id="m_svc" value="${r.svcAmt}"></div>
+        <div class="fg"><label>加时费 $</label><input type="number" id="m_ext" value="${r.extAmt||0}"></div>
+      </div>
+      <div class="frow" style="margin-bottom:10px;">
+        <div class="fg"><label>💵 现金小费 $</label><input type="number" id="m_tc" value="${r.tipCash||0}"></div>
+        <div class="fg"><label>💳 刷卡小费 $</label><input type="number" id="m_td" value="${r.tipCard||0}"></div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>服务费收款方式</label>
+        <div class="pay-row">
+          <div class="pbtn ${r.payment==='现金'?'sel':''}" id="m_pay_cash"
+            onclick="this.classList.add('sel');document.getElementById('m_pay_card').classList.remove('sel')">💵 现金</div>
+          <div class="pbtn ${r.payment==='刷卡'?'sel':''}" id="m_pay_card"
+            onclick="this.classList.add('sel');document.getElementById('m_pay_cash').classList.remove('sel')">💳 刷卡</div>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="mbtn mbtn-cancel" onclick="closeModal()">取消</button>
+        <button class="mbtn mbtn-save" onclick="saveEdit(${id})">✓ 保存修改</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveEdit(id){
+  const r=db.records.find(x=>x.id===id);
+  if(!r)return;
+  const svcAmt=parseFloat(document.getElementById('m_svc').value)||0;
+  const extAmt=parseFloat(document.getElementById('m_ext').value)||0;
+  const tCash=parseFloat(document.getElementById('m_tc').value)||0;
+  const tCard=parseFloat(document.getElementById('m_td').value)||0;
+  const tipAmt=tCash+tCard;
+  const payEl=document.getElementById('m_pay_cash');
+  const payment=payEl.classList.contains('sel')?'现金':'刷卡';
+  const emp=db.employees.find(e=>e.name===document.getElementById('m_emp').value);
+  r.client=document.getElementById('m_client').value;
+  r.date=document.getElementById('m_date').value;
+  r.employee=emp?emp.name:r.employee;
+  r.isOwner=emp?emp.isOwner:r.isOwner;
+  r.timeIn=document.getElementById('m_tin').value;
+  r.timeOut=document.getElementById('m_tout').value;
+  r.svcAmt=svcAmt; r.extAmt=extAmt;
+  r.tipCash=tCash; r.tipCard=tCard; r.tipAmt=tipAmt;
+  r.payment=payment;
+  r.totalCollected=svcAmt+extAmt+tipAmt;
+  r.commission=(svcAmt+extAmt)*0.5;
+  r.empPayout=(svcAmt+extAmt)*0.5+tipAmt;
+  r.shopNet=(svcAmt+extAmt)*0.5;
+  save();closeModal();toast('✓ 修改已保存');render();
+}
+
+function closeModal(){document.getElementById('modalArea').innerHTML='';}
+
+// ══════════════════════════════════════════
+// 员工结算（正确现金流向）
+// ══════════════════════════════════════════
+function calcEmpSettle(empName,recs){
+  const m={count:0,cashSvc:0,cardSvc:0,cashTip:0,cardTip:0,times:[]};
+  recs.filter(r=>r.employee===empName).forEach(r=>{
+    m.count++;
+    const s=(r.svcAmt||0)+(r.extAmt||0);
+    if(r.payment==='现金') m.cashSvc+=s; else m.cardSvc+=s;
+    m.cashTip+=(r.tipCash||0);
+    m.cardTip+=(r.tipCard||0);
+    if(r.timeIn) m.times.push({in:r.timeIn,out:r.timeOut||'?',svc:r.svcName,client:r.client});
+  });
+  // 店铺付员工 = 刷卡服务50% + 刷卡小费 + 现金小费
+  m.shopPays=m.cardSvc*0.5+m.cardTip+m.cashTip;
+  // 员工付店铺 = 现金服务50%
+  m.empPays=m.cashSvc*0.5;
+  m.net=m.shopPays-m.empPays;
+  m.shopGoesFirst=m.net>0; // true=店铺付员工, false=员工付店铺
+  return m;
+}
+
+let settleMode='single';
+let settleDate=today();
+let settleFrom=today();
+let settleTo=today();
+
+function applyRange(){
+  const f=document.getElementById('rf');
+  const t=document.getElementById('rt');
+  if(f&&t){
+    settleFrom=f.value||settleFrom;
+    settleTo=t.value||settleTo;
+    if(settleFrom>settleTo){
+      alert('开始日期不能晚于结束日期');return;
+    }
+  }
+  render();
+}
+
+function rSettle(){
+  // 根据模式选择记录
+  let recs;
+  if(settleMode==='single'){
+    recs=db.records.filter(r=>r.date===settleDate);
+  } else {
+    recs=db.records.filter(r=>r.date>=settleFrom&&r.date<=settleTo);
+  }
+  const staff=db.employees.filter(e=>!e.isOwner);
+  const owner=db.employees.filter(e=>e.isOwner);
+
+  // 区间模式下计算每天明细
+  const dayDates=[...new Set(recs.map(r=>r.date))].sort();
+
+  return`
+  <div style="font-size:17px;font-weight:700;margin-bottom:12px;">💵 员工结算单</div>
+
+  <!-- 模式切换 -->
+  <div style="display:flex;gap:7px;margin-bottom:12px;">
+    <div onclick="settleMode='single';render()"
+      style="flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;border:1px solid ${settleMode==='single'?'var(--gold)':'var(--border)'};background:${settleMode==='single'?'rgba(201,168,76,.12)':'var(--s2)'};color:${settleMode==='single'?'var(--gold)':'var(--text2)'};font-size:13px;">
+      📅 单日结算
+    </div>
+    <div onclick="settleMode='range';render()"
+      style="flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;border:1px solid ${settleMode==='range'?'var(--gold)':'var(--border)'};background:${settleMode==='range'?'rgba(201,168,76,.12)':'var(--s2)'};color:${settleMode==='range'?'var(--gold)':'var(--text2)'};font-size:13px;">
+      📆 区间汇总（多日）
+    </div>
+  </div>
+
+  <!-- 日期选择 -->
+  ${settleMode==='single'?`
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+    <span style="font-size:12px;color:var(--text2);">查看日期：</span>
+    <input type="date" value="${settleDate}" onchange="settleDate=this.value;render()"
+      style="flex:1;font-size:13px;padding:7px 10px;background:var(--s2);border:1px solid var(--gold);border-radius:7px;color:var(--gold);">
+  </div>`:`
+  <div style="background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:14px;margin-bottom:12px;">
+    <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:10px;">📆 选择未结账的日期区间</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:5px;">开始日期</div>
+        <input type="date" id="rf" value="${settleFrom}"
+          style="width:100%;font-size:14px;padding:9px;background:var(--s1);border:1px solid var(--border);border-radius:7px;color:var(--text);">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:5px;">结束日期</div>
+        <input type="date" id="rt" value="${settleTo}"
+          style="width:100%;font-size:14px;padding:9px;background:var(--s1);border:1px solid var(--border);border-radius:7px;color:var(--text);">
+      </div>
+    </div>
+    <button onclick="applyRange()"
+      style="width:100%;padding:11px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:8px;color:#0c0e0d;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans SC',sans-serif;">
+      🔍 查询结算金额
+    </button>
+    ${dayDates.length>0?`<div style="font-size:11px;color:var(--text2);margin-top:8px;text-align:center;">${settleFrom} 至 ${settleTo} · 共${dayDates.length}天有记录</div>`:''}
+  </div>`}
+
+  ${recs.length===0?`<div class="empty">🌿<br>所选日期没有记录</div>`:''}
+
+  ${staff.map(e=>{
+    const m=calcEmpSettle(e.name,recs);
+    if(m.count===0)return`<div class="settle-card" style="opacity:.5;"><div style="color:var(--text2);">👤 ${e.name} — 所选期间无单</div></div>`;
+
+    // 区间模式下按天显示明细
+    const dayBreakdown=settleMode==='range'?dayDates.map(d=>{
+      const dr=recs.filter(r=>r.date===d&&r.employee===e.name);
+      if(dr.length===0)return'';
+      const dm=calcEmpSettle(e.name,dr);
+      return`<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid rgba(42,48,42,.4);">
+        <span style="color:var(--text2);">${fmtCN(d)} · ${dm.count}单</span>
+        <span style="color:${dm.net>0?'var(--green)':'var(--red)'};">${dm.net>0?'店铺付':'员工付'} $${Math.abs(dm.net).toFixed(2)}</span>
+      </div>`;}).join(''):'';
+
+    return`
+    <div class="settle-card" style="border-color:${m.shopGoesFirst?'rgba(76,175,125,.3)':'rgba(224,112,112,.3)'};">
+      <div class="settle-hdr">
+        <div>
+          <div class="settle-name">👤 ${e.name}</div>
+          <div style="font-size:11px;color:${m.shopGoesFirst?'var(--green)':'var(--red)'};margin-top:2px;">
+            ${settleMode==='range'?`${dayDates.length}天累计 · `:''}
+            ${m.shopGoesFirst?'⬇️ 店铺付给员工':'⬆️ 员工上交店铺'}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:28px;font-weight:700;color:${m.shopGoesFirst?'var(--green)':'var(--red)'};">
+            $${Math.abs(m.net).toFixed(2)}
+          </div>
+          <div style="font-size:10px;color:var(--text2);">${m.count}单</div>
+        </div>
+      </div>
+
+      <!-- 区间模式：按天明细 -->
+      ${settleMode==='range'&&dayBreakdown?`
+      <div style="background:var(--s2);border-radius:7px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:10px;color:var(--text2);letter-spacing:1px;margin-bottom:6px;">每日明细</div>
+        ${dayBreakdown}
+      </div>`:''}
+
+      <!-- 工作时间 -->
+      ${m.times.length>0&&settleMode==='single'?`
+      <div style="background:var(--s2);border-radius:7px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:6px;">⏰ 工作时间</div>
+        ${m.times.map((t,i)=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;${i<m.times.length-1?'border-bottom:1px solid rgba(42,48,42,.4)':''}"><span style="color:var(--text2);">${t.in} – ${t.out}</span><span>${t.svc}${t.client?' ('+t.client+')':''}</span></div>`).join('')}
+      </div>`:''}
+
+      <!-- 收款明细 -->
+      ${m.cashSvc>0?`
+      <div style="background:rgba(76,175,125,.06);border:1px solid rgba(76,175,125,.15);border-radius:7px;padding:10px;margin-bottom:8px;">
+        <div style="font-size:11px;color:var(--green);font-weight:600;margin-bottom:6px;">💵 现金单</div>
+        <div class="detail-row"><span style="color:var(--text2);">员工收到现金</span><span>$${m.cashSvc.toFixed(2)}</span></div>
+        <div class="detail-row"><span style="color:var(--red);">员工上交50%</span><span style="color:var(--red);">-$${(m.cashSvc*0.5).toFixed(2)}</span></div>
+        <div class="detail-row" style="border:none;"><span style="color:var(--text2);">员工留存50%</span><span style="color:var(--green);">$${(m.cashSvc*0.5).toFixed(2)}</span></div>
+      </div>`:''}
+      ${m.cardSvc>0?`
+      <div style="background:rgba(96,144,208,.06);border:1px solid rgba(96,144,208,.15);border-radius:7px;padding:10px;margin-bottom:8px;">
+        <div style="font-size:11px;color:var(--blue);font-weight:600;margin-bottom:6px;">💳 刷卡单</div>
+        <div class="detail-row"><span style="color:var(--text2);">刷卡收款</span><span>$${m.cardSvc.toFixed(2)}</span></div>
+        <div class="detail-row" style="border:none;"><span style="color:var(--green);">店铺付员工50%</span><span style="color:var(--green);">+$${(m.cardSvc*0.5).toFixed(2)}</span></div>
+      </div>`:''}
+      ${(m.cashTip+m.cardTip)>0?`
+      <div style="background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.2);border-radius:7px;padding:10px;margin-bottom:8px;">
+        <div style="font-size:11px;color:var(--gold);font-weight:600;margin-bottom:6px;">🎁 小费（全归员工）</div>
+        ${m.cashTip>0?`<div class="detail-row"><span style="color:var(--text2);">💵 现金小费（员工已有）</span><span style="color:var(--gold);">$${m.cashTip.toFixed(2)}</span></div>`:''}
+        ${m.cardTip>0?`<div class="detail-row" style="border:none;"><span style="color:var(--text2);">💳 刷卡小费（店铺付现金）</span><span style="color:var(--green);">+$${m.cardTip.toFixed(2)}</span></div>`:''}
+      </div>`:''}
+
+      <!-- 最终结果 -->
+      <div class="net-result" style="background:${m.shopGoesFirst?'rgba(76,175,125,.1)':'rgba(224,112,112,.1)'};border:1px solid ${m.shopGoesFirst?'rgba(76,175,125,.3)':'rgba(224,112,112,.3)'};">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">
+          ${settleMode==='range'?settleFrom+'至'+settleTo+' 累计结算':'最终结算金额'}
+        </div>
+        <div style="font-size:22px;font-weight:700;color:${m.shopGoesFirst?'var(--green)':'var(--red)'};">
+          ${m.shopGoesFirst?'店铺 → '+e.name:e.name+' → 店铺'} &nbsp; $${Math.abs(m.net).toFixed(2)}
+        </div>
+      </div>
+    </div>`;}).join('')}
+
+  ${owner.map(e=>{
+    const m=calcEmpSettle(e.name,recs);
+    if(m.count===0)return'';
+    const draw=(m.cashSvc+m.cardSvc)*0.5+(m.cashTip+m.cardTip);
+    return`<div class="settle-card owner-card">
+      <div class="settle-hdr">
+        <div><div class="settle-name" style="color:var(--purple)">👑 ${e.name} — 税务存档</div></div>
+        <div style="text-align:right;"><div style="font-size:22px;font-weight:700;color:var(--purple);">$${draw.toFixed(2)}</div>
+        <div style="font-size:10px;color:var(--text2);">${m.count}单</div></div>
+      </div>
+    </div>`;}).join('')}
+
+  <div class="warn-box">💡 建议结账后截图保存。如多天未结账，使用【区间汇总】模式一次性算清。</div>`;
+}
+
+// ══════════════════════════════════════════
+// 报表
+// ══════════════════════════════════════════
+let rFilt='today',rDate=today();
+function rReport(){
+  const td=today();
+  let recs;
+  if(rFilt==='today') recs=db.records.filter(r=>r.date===td);
+  else if(rFilt==='month') recs=db.records.filter(r=>r.date.startsWith(td.substring(0,7)));
+  else recs=db.records.filter(r=>r.date===rDate);
+
+  const total=recs.reduce((s,r)=>s+r.totalCollected,0);
+  const shop=recs.reduce((s,r)=>s+r.shopNet,0);
+  const tips=recs.reduce((s,r)=>s+r.tipAmt,0);
+  const svcCash=recs.filter(r=>r.payment==='现金').reduce((s,r)=>s+r.svcAmt+(r.extAmt||0),0);
+  const svcCard=recs.filter(r=>r.payment==='刷卡').reduce((s,r)=>s+r.svcAmt+(r.extAmt||0),0);
+
+  const empStats={};
+  db.employees.forEach(e=>{empStats[e.name]={isOwner:e.isOwner,count:0,svcTotal:0,tipTotal:0,commission:0,empPayout:0};});
+  recs.forEach(r=>{
+    const m=empStats[r.employee];
+    if(m){m.count++;m.svcTotal+=r.svcAmt+(r.extAmt||0);m.tipTotal+=r.tipAmt;m.commission+=(r.svcAmt+(r.extAmt||0))*0.5;m.empPayout+=r.empPayout;}
+  });
+
+  return`
+  <div class="filt-row">
+    <div class="fbtn ${rFilt==='today'?'active':''}" onclick="rFilt='today';render()">今天</div>
+    <div class="fbtn ${rFilt==='month'?'active':''}" onclick="rFilt='month';render()">本月</div>
+    <div class="fbtn ${rFilt==='custom'?'active':''}" onclick="rFilt='custom';render()">指定日期</div>
+    ${rFilt==='custom'?`<input type="date" value="${rDate}" onchange="rDate=this.value;render()" style="flex:1;max-width:150px;">`:''}
+  </div>
+  <div class="stat-g">
+    <div class="stat-c"><div class="sl">总营业额</div><div class="sv" style="color:var(--gold)">$${total.toFixed(0)}</div></div>
+    <div class="stat-c"><div class="sl">店铺净收入</div><div class="sv" style="color:var(--green)">$${shop.toFixed(0)}</div></div>
+  </div>
+  <div class="stat-g">
+    <div class="stat-c"><div class="sl">💵 服务现金</div><div class="sv" style="color:var(--green);font-size:17px;">$${svcCash.toFixed(0)}</div></div>
+    <div class="stat-c"><div class="sl">💳 服务刷卡</div><div class="sv" style="color:var(--blue);font-size:17px;">$${svcCard.toFixed(0)}</div></div>
+  </div>
+  <div class="sec">员工业绩汇总</div>
+  ${db.employees.map(e=>{
+    const m=empStats[e.name];
+    return`<div class="settle-card ${e.isOwner?'':''}">
+      <div class="settle-hdr">
+        <div class="settle-name" style="${e.isOwner?'color:var(--purple)':''}">
+          ${e.isOwner?'👑':'👤'} ${e.name}
+        </div>
+        <div style="font-size:22px;font-weight:700;color:${e.isOwner?'var(--purple)':'var(--green)'};">
+          $${m.empPayout.toFixed(2)}
+        </div>
+      </div>
+      <div class="stat-g4">
+        <div class="stat-c" style="padding:8px;"><div class="sl">接单</div><div style="font-size:15px;font-weight:600;">${m.count}</div></div>
+        <div class="stat-c" style="padding:8px;"><div class="sl">服务额</div><div style="font-size:15px;font-weight:600;">$${m.svcTotal.toFixed(0)}</div></div>
+        <div class="stat-c" style="padding:8px;"><div class="sl">提成50%</div><div style="font-size:15px;font-weight:600;color:var(--blue);">$${m.commission.toFixed(0)}</div></div>
+        <div class="stat-c" style="padding:8px;"><div class="sl">小费</div><div style="font-size:15px;font-weight:600;color:var(--gold);">$${m.tipTotal.toFixed(0)}</div></div>
+      </div>
+    </div>`;}).join('')}
+
+  ${rFilt==='month'?`
+  <div class="sec">本月所有记录</div>
+  ${recs.sort((a,b)=>a.date>b.date?-1:1).map(r=>recCard(r)).join('')}`:''}`;
+}
+
+// ══════════════════════════════════════════
+// 月度收支平衡
+// ══════════════════════════════════════════
+function rCashflow(){
+  const td=today();
+  const mKey=td.substring(0,7);
+  const recs=db.records.filter(r=>r.date.startsWith(mKey));
+
+  // 收入
+  const grossRev=recs.reduce((s,r)=>s+r.totalCollected,0);
+  const shopIncome=recs.reduce((s,r)=>s+r.shopNet,0);
+  const tipsCash=recs.reduce((s,r)=>s+(r.tipCash||0),0);
+  const tipsCard=recs.reduce((s,r)=>s+(r.tipCard||0),0);
+
+  // 固定支出
+  const fixedExp=EXP_FIXED.reduce((s,e)=>s+e.amt,0);
+  const extraExp=db.extraExpenses
+    .filter(e=>e.date&&e.date.startsWith(mKey))
+    .reduce((s,e)=>s+(parseFloat(e.amt)||0),0);
+  const totalExp=fixedExp+extraExp;
+
+  // 净利润（店铺所得 - 支出）
+  const netProfit=shopIncome-totalExp;
+  const profitPct=grossRev>0?(netProfit/grossRev*100):0;
+
+  // 按天统计
+  const dayMap={};
+  recs.forEach(r=>{
+    if(!dayMap[r.date]) dayMap[r.date]={rev:0,shop:0,count:0};
+    dayMap[r.date].rev+=r.totalCollected;
+    dayMap[r.date].shop+=r.shopNet;
+    dayMap[r.date].count++;
+  });
+  const days=Object.keys(dayMap).sort().reverse();
+  const maxRev=Math.max(...days.map(d=>dayMap[d].rev),1);
+
+  // 要达到盈亏平衡需要的营业额
+  const breakeven=totalExp*2; // 因为只有50%归店铺
+
+  return`
+  <div style="font-size:17px;font-weight:700;margin-bottom:12px;">💰 月度收支 — ${mKey}</div>
+
+  <!-- 核心指标 -->
+  <div class="card" style="border-color:${netProfit>=0?'rgba(76,175,125,.3)':'rgba(224,112,112,.3)'};">
+    <div style="text-align:center;padding:6px 0;">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:5px;">本月净利润</div>
+      <div style="font-size:32px;font-weight:700;color:${netProfit>=0?'var(--green)':'var(--red)'};">
+        ${netProfit>=0?'+':'-'}$${Math.abs(netProfit).toFixed(0)}
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px;">
+        利润率 ${profitPct.toFixed(1)}% · 店铺所得$${shopIncome.toFixed(0)} - 总支出$${totalExp.toFixed(0)}
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-g">
+    <div class="stat-c">
+      <div class="sl">本月总营业额</div>
+      <div class="sv" style="color:var(--gold)">$${grossRev.toFixed(0)}</div>
+      <div style="font-size:10px;color:var(--text2);margin-top:3px;">${recs.length}笔服务</div>
+    </div>
+    <div class="stat-c">
+      <div class="sl">店铺净收入（50%）</div>
+      <div class="sv" style="color:var(--blue)">$${shopIncome.toFixed(0)}</div>
+    </div>
+    <div class="stat-c">
+      <div class="sl">💵 小费现金</div>
+      <div class="sv" style="color:var(--green);font-size:17px;">$${tipsCash.toFixed(0)}</div>
+    </div>
+    <div class="stat-c">
+      <div class="sl">💳 小费刷卡</div>
+      <div class="sv" style="color:var(--blue);font-size:17px;">$${tipsCard.toFixed(0)}</div>
+    </div>
+  </div>
+
+  <!-- 支出 -->
+  <div class="card">
+    <div class="ctitle">月度支出明细</div>
+    ${EXP_FIXED.map(e=>`
+      <div class="detail-row">
+        <span style="color:var(--text2);font-size:12px;">${e.n}</span>
+        <span style="font-size:13px;font-weight:600;color:var(--red);">$${e.amt}</span>
+      </div>`).join('')}
+    ${extraExp>0?`<div class="detail-row"><span style="color:var(--text2);font-size:12px;">其他临时支出</span><span style="font-size:13px;font-weight:600;color:var(--red);">$${extraExp.toFixed(0)}</span></div>`:''}
+    <div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:1px solid var(--border);font-weight:600;">
+      <span>月度总支出</span>
+      <span style="color:var(--red);font-size:16px;">$${totalExp.toFixed(0)}</span>
+    </div>
+  </div>
+
+  <!-- 盈亏平衡 -->
+  <div class="card">
+    <div class="ctitle">盈亏平衡分析</div>
+    <div class="detail-row">
+      <span style="color:var(--text2);">月度总支出</span>
+      <span style="color:var(--red);">$${totalExp.toFixed(0)}</span>
+    </div>
+    <div class="detail-row">
+      <span style="color:var(--text2);">需要最低营业额（支出÷50%）</span>
+      <span style="color:var(--orange);">$${breakeven.toFixed(0)}</span>
+    </div>
+    <div class="detail-row" style="border:none;">
+      <span style="color:var(--text2);">本月实际营业额</span>
+      <span style="color:${grossRev>=breakeven?'var(--green)':'var(--red)'};font-weight:600;">$${grossRev.toFixed(0)}</span>
+    </div>
+    <div class="pl-bar" style="margin-top:10px;">
+      <div class="pl-fill" style="width:${Math.min(grossRev/breakeven*100,100).toFixed(0)}%;background:${grossRev>=breakeven?'var(--green)':'var(--red)'}"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:5px;text-align:right;">
+      ${grossRev>=breakeven?'✅ 本月已超过盈亏平衡点':'⚠️ 本月尚未达到盈亏平衡点，差 $'+(breakeven-grossRev).toFixed(0)}
+    </div>
+  </div>
+
+  <!-- 每日营业额 -->
+  ${days.length>0?`
+  <div class="sec">每日营业记录</div>
+  ${days.map(d=>{
+    const dd=dayMap[d];
+    const pct=(dd.rev/maxRev*100).toFixed(0);
+    return`<div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+        <span>${fmtCN(d)} · ${dd.count}笔</span>
+        <span style="font-weight:600;color:var(--gold);">$${dd.rev.toFixed(0)} <span style="color:var(--blue);font-weight:400;">店铺:$${dd.shop.toFixed(0)}</span></span>
+      </div>
+      <div class="pl-bar"><div class="pl-fill" style="width:${pct}%;background:var(--gold);opacity:.7;"></div></div>
+    </div>`;}).join('')}`:''}`;
+}
+
+// ══════════════════════════════════════════
+// 支出管理
+// ══════════════════════════════════════════
+function rExpense(){
+  const fixedTotal=EXP_FIXED.reduce((s,e)=>s+e.amt,0);
+  const extraTotal=db.extraExpenses.reduce((s,e)=>s+(parseFloat(e.amt)||0),0);
+  const grand=fixedTotal+extraTotal;
+  const cats=[...new Set(EXP_FIXED.map(e=>e.cat))];
+  return`
+  <div style="font-size:17px;font-weight:700;margin-bottom:12px;">🧾 月度支出</div>
+  <div class="stat-g">
+    <div class="stat-c"><div class="sl">月度总支出</div><div class="sv" style="color:var(--red)">$${grand.toFixed(0)}</div></div>
+    <div class="stat-c"><div class="sl">年度估算</div><div class="sv" style="color:var(--orange);font-size:17px;">$${(grand*12).toFixed(0)}</div></div>
+  </div>
+  ${cats.map(cat=>{
+    const items=EXP_FIXED.filter(e=>e.cat===cat);
+    const t=items.reduce((s,i)=>s+i.amt,0);
+    return`<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid var(--border);margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:600;color:var(--gold);">${cat}</div>
+        <div style="font-size:12px;font-weight:600;color:var(--gold);">$${t.toFixed(0)}/月</div>
+      </div>
+      ${items.map(i=>`<div class="detail-row" style="padding:8px 12px;background:var(--s2);border-radius:7px;margin-bottom:4px;">
+        <span style="font-size:13px;">${i.n}</span>
+        <span style="font-size:14px;font-weight:600;color:var(--red);">$${i.amt}</span>
+      </div>`).join('')}
+    </div>`;}).join('')}
+  <div class="sec">其他临时支出</div>
+  ${db.extraExpenses.map(e=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--s2);border-radius:7px;margin-bottom:6px;">
+      <div><div style="font-size:13px;">${e.name}</div><div style="font-size:10px;color:var(--text2);">${e.date}</div></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-size:14px;font-weight:600;color:var(--red);">$${parseFloat(e.amt).toFixed(0)}</div>
+        <button class="rec-btn del" style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;" onclick="delExp(${e.id})">删除</button>
+      </div>
+    </div>`).join('')}
+  <button onclick="addExp()" style="width:100%;padding:10px;background:transparent;border:1px dashed var(--border);border-radius:var(--r);color:var(--text2);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;margin-top:6px;">＋ 添加临时支出</button>
+  <div class="info-box">💡 所有支出都是可抵税的商业支出，请保留收据。年底交给CPA汇总报税。</div>`;
+}
+
+function addExp(){
+  const n=prompt('支出名称：');if(!n)return;
+  const a=parseFloat(prompt('金额（$）：'));if(!a||isNaN(a))return;
+  db.extraExpenses.push({id:db.nextExpId++,name:n.trim(),amt:a,date:today()});
+  save();render();
+}
+function delExp(id){if(!confirm('确认删除？'))return;db.extraExpenses=db.extraExpenses.filter(e=>e.id!==id);save();render();}
+
+// ══════════════════════════════════════════
+// 设置
+// ══════════════════════════════════════════
+function rSetup(){
+  const data=JSON.stringify(db);
+  return`
+  <div class="card">
+    <div class="ctitle">👥 员工管理</div>
+    ${db.employees.map((e,i)=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--s2);border-radius:7px;margin-bottom:6px;">
+        <div>
+          <div style="font-size:13px;">${e.isOwner?'👑':'👤'} ${e.name}</div>
+          <div style="font-size:10px;margin-top:2px;color:${e.isOwner?'var(--purple)':'var(--green)'};">${e.isOwner?'老板 — 税务存档，无现金结算':'员工 — 每日现金结算'}</div>
+        </div>
+        ${!e.isOwner?`<button class="rec-btn del" style="border:1px solid var(--border);border-radius:6px;padding:4px 10px;" onclick="delEmp(${i})">删除</button>`:''}
+      </div>`).join('')}
+    <button onclick="addEmp()" style="width:100%;padding:10px;background:transparent;border:1px dashed var(--border);border-radius:var(--r);color:var(--text2);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;margin-top:4px;">＋ 添加员工</button>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">📱 员工报单管理方案</div>
+    <div style="font-size:12px;line-height:1.9;color:var(--text2);">
+      <div style="color:var(--text);font-weight:600;margin-bottom:6px;">当前最实用的小店方案：</div>
+
+      <div style="background:var(--s2);border-radius:8px;padding:12px;margin-bottom:8px;">
+        <div style="color:var(--gold);font-weight:600;margin-bottom:5px;">✅ 方案A：店内公用设备（推荐）</div>
+        店里放一台iPad或旧手机，账本文件存在上面。员工每次服务完成后自己录单，你回来后直接查看当天流水，不会遗漏。
+        <div style="color:var(--text2);font-size:11px;margin-top:5px;">优点：数据集中、实时、不需要任何额外工具</div>
+      </div>
+
+      <div style="background:var(--s2);border-radius:8px;padding:12px;margin-bottom:8px;">
+        <div style="color:var(--blue);font-weight:600;margin-bottom:5px;">📱 方案B：WhatsApp报单</div>
+        建一个WhatsApp群（你+Tina+Annie），员工每完成一单发一条消息：<br>
+        <div style="background:rgba(96,144,208,.1);border-radius:6px;padding:8px;margin-top:5px;font-size:11px;color:var(--text);">
+          格式：[员工名] [时间] [项目] [金额] [收款方式] [小费]<br>
+          例：Annie 2:00-3:00 深层90分钟 $94刷卡 +$20刷卡小费
+        </div>
+        你随时可以看消息，回来后批量录单。
+      </div>
+
+      <div style="background:var(--s2);border-radius:8px;padding:12px;">
+        <div style="color:var(--purple);font-weight:600;margin-bottom:5px;">📊 方案C：Google Sheets共享</div>
+        用Google Sheets做一个简单的录单表，员工用手机填，你用账本对账。适合想要实时查看的场景。如有需要可以让Claude帮你制作表格模板。
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">🔍 如何修改历史记录 — 操作步骤</div>
+    <div style="font-size:12px;line-height:2;color:var(--text2);">
+      <span style="color:var(--gold);font-weight:600;">第①步</span> 点顶部「📄 今日」标签<br>
+      <span style="color:var(--gold);font-weight:600;">第②步</span> 右上角日期选择框，改成要修改的日期<br>
+      <span style="color:var(--gold);font-weight:600;">第③步</span> 找到要改的那条记录<br>
+      <span style="color:var(--gold);font-weight:600;">第④步</span> 点金色的 <strong>「✏️ 修改这条记录」</strong> 按钮<br>
+      <span style="color:var(--gold);font-weight:600;">第⑤步</span> 弹出窗口里修改，点「✓ 保存修改」
+    </div>
+  </div>
+    <div style="font-size:12px;line-height:2.2;color:var(--text2);">
+      ✅ 服务费：<span style="color:var(--text);">员工与店铺各50%</span><br>
+      ✅ 加时费：<span style="color:var(--text);">员工与店铺各50%</span><br>
+      ✅ 💵 现金小费：<span style="color:var(--text);">员工已收，100%归员工</span><br>
+      ✅ 💳 刷卡小费：<span style="color:var(--text);">店铺付给员工，100%归员工</span><br>
+      ✅ 现金单：<span style="color:var(--text);">员工上交50%给店铺</span><br>
+      ✅ 刷卡单：<span style="color:var(--text);">店铺付50%现金给员工</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">⚡ 快捷录单模板（${quickTemplates.length}个）</div>
+    ${quickTemplates.length===0?`<div style="color:var(--text2);font-size:12px;line-height:1.8;">还没有模板。在录单页面选好员工和服务后，点「保存为快捷模板」按钮创建。下次一键套用！</div>`:''}
+    ${quickTemplates.map((t,i)=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--s2);border-radius:7px;margin-bottom:6px;">
+        <div>
+          <div style="font-size:13px;color:var(--gold);">⚡ ${t.name}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px;">${t.emp} · ${t.svcName} · ${t.payment||'现金'}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="applyTemplate(${i});sw('entry')" style="padding:5px 12px;background:rgba(201,168,76,.15);border:1px solid var(--gold);border-radius:14px;color:var(--gold);cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;">套用</button>
+          <button onclick="delTemplate(${i})" style="padding:5px 10px;background:none;border:1px solid var(--border);border-radius:14px;color:var(--text2);cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;">删除</button>
+        </div>
+      </div>`).join('')}
+    <div style="font-size:11px;color:var(--text2);margin-top:8px;">💡 在录单页选好员工+服务后，可保存为模板</div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">📤 数据备份（${db.records.length}条记录）</div>
+    <button onclick="downloadBackup()" style="width:100%;padding:13px;background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.1));border:1px solid var(--gold);border-radius:var(--r);color:var(--gold);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:14px;font-weight:700;margin-bottom:10px;">📥 下载备份文件（推荐）</button>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.8;">↑ 下载JSON文件到电脑，永久保存，不怕浏览器清除数据</div>
+    <div class="sec">复制原始数据</div>
+    <textarea id="expTxt" readonly style="font-size:10px;height:80px;">${data}</textarea>
+    <button onclick="copyData()" style="width:100%;padding:10px;background:transparent;border:1px dashed var(--border);border-radius:var(--r);color:var(--text2);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;margin-top:6px;">📋 复制全部数据</button>
+    <div class="sec">📥 导入备份数据</div>
+    <textarea id="impTxt" placeholder="把备份JSON文件内容粘贴到这里..."></textarea>
+    <button onclick="importData()" style="width:100%;padding:10px;background:transparent;border:1px dashed var(--border);border-radius:var(--r);color:var(--text2);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;margin-top:6px;">⬇️ 导入数据</button>
+  </div>
+
+  <div class="card" style="border-color:rgba(224,112,112,.25);">
+    <div class="ctitle" style="color:var(--red);">⚠️ 危险操作</div>
+    <button onclick="clearAll()" style="width:100%;padding:10px;background:rgba(224,112,112,.08);border:1px solid rgba(224,112,112,.25);border-radius:7px;color:var(--red);cursor:pointer;font-family:'Noto Sans SC',sans-serif;font-size:13px;">清空所有流水记录</button>
+  </div>`;
+}
+
+function addEmp(){const n=prompt('员工姓名：');if(!n)return;db.employees.push({name:n.trim(),isOwner:false});save();render();}
+function delEmp(i){if(!confirm('确认删除？'))return;db.employees.splice(i,1);save();render();}
+function clearAll(){if(!confirm('确认清空所有记录？不可恢复！'))return;db.records=[];db.nextId=1;save();render();}
+function copyData(){
+  const t=document.getElementById('expTxt');
+  navigator.clipboard.writeText(t.value).then(()=>toast('✓ 已复制')).catch(()=>{t.select();document.execCommand('copy');toast('✓ 已复制');});
+}
+
+// ══════════════════════════════════════════
+// 下载备份文件
+// ══════════════════════════════════════════
+function downloadBackup(){
+  const data=JSON.stringify(db,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const d=new Date();
+  const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  a.href=url;
+  a.download='禅意绿洲备份_'+ds+'_'+db.records.length+'条.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  localStorage.setItem('zen_last_backup',Date.now().toString());
+  toast('✓ 备份已下载！');
+}
+
+// ══════════════════════════════════════════
+// 自动备份提醒（每3天提醒一次）
+// ══════════════════════════════════════════
+function checkBackupReminder(){
+  if(db.records.length===0)return;
+  const last=parseInt(localStorage.getItem('zen_last_backup')||'0');
+  const days3=3*24*60*60*1000;
+  if(Date.now()-last>days3){
+    const banner=document.createElement('div');
+    banner.id='backup-banner';
+    banner.style.cssText='position:fixed;top:57px;left:0;right:0;background:linear-gradient(135deg,rgba(201,168,76,.25),rgba(201,168,76,.15));border-bottom:1px solid rgba(201,168,76,.4);padding:10px 16px;z-index:150;display:flex;justify-content:space-between;align-items:center;font-size:13px;';
+    banner.innerHTML=`<span style="color:var(--gold);">💾 已超过3天未备份（共${db.records.length}条记录）</span><div style="display:flex;gap:8px;"><button onclick="downloadBackup();document.getElementById('backup-banner').remove()" style="padding:5px 14px;background:var(--gold);border:none;border-radius:14px;color:#0c0e0d;font-weight:700;cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;">📥 立即备份</button><button onclick="document.getElementById('backup-banner').remove()" style="padding:5px 10px;background:transparent;border:1px solid var(--border);border-radius:14px;color:var(--text2);cursor:pointer;font-size:12px;font-family:'Noto Sans SC',sans-serif;">稍后</button></div>`;
+    document.body.appendChild(banner);
+  }
+}
+
+// ══════════════════════════════════════════
+// 快速录单（常客模板）
+// ══════════════════════════════════════════
+let quickTemplates=JSON.parse(localStorage.getItem('zen_quick_tpl')||'[]');
+function saveTemplates(){localStorage.setItem('zen_quick_tpl',JSON.stringify(quickTemplates));}
+
+function saveAsTemplate(){
+  if(!ef.emp||!ef.svcId){alert('请先选择员工和服务项目');return;}
+  const name=prompt('给这个快捷模板起个名字（如：Jason 全身推拿）：');
+  if(!name)return;
+  const sel=getSvc(ef.svcId);
+  quickTemplates.push({
+    name:name.trim(),
+    emp:ef.emp,svcId:ef.svcId,payment:ef.payment,
+    svcName:sel?sel.n:'',cat:cat
+  });
+  saveTemplates();
+  toast('✓ 已保存为快捷模板');
+  render();
+}
+
+function applyTemplate(i){
+  const t=quickTemplates[i];
+  ef.emp=t.emp;ef.svcId=t.svcId;ef.payment=t.payment||'现金';
+  cat=t.cat||'massage';
+  ef.customSvc='';ef.ext='';ef.tipCash='';ef.tipCard='';ef.timeIn='';ef.timeOut='';ef.client='';
+  render();toast('✓ 已套用：'+t.name);
+}
+
+function delTemplate(i){
+  if(!confirm('删除模板「'+quickTemplates[i].name+'」？'))return;
+  quickTemplates.splice(i,1);saveTemplates();render();
+}
+function importData(){
+  const s=document.getElementById('impTxt').value.trim();
+  if(!s){alert('请先粘贴备份数据');return;}
+  try{const p=JSON.parse(s);if(!p.records||!p.employees){alert('格式不对');return;}if(!confirm('导入将覆盖当前数据，确认？'))return;db=p;save();render();toast('✓ 导入成功');}
+  catch(e){alert('数据格式错误');}
+}
+
+// ══════════════════════════════════════════
+// 📷 拍照录单
+// ══════════════════════════════════════════
+let scanState={img:null,imgB64:null,scanning:false,result:null,error:null};
+
+function rScan(){
+  const s=scanState;
+  return`
+  <div class="card">
+    <div class="ctitle">📷 拍照自动录单</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.9;margin-bottom:12px;">
+      拍摄员工手写纸条，AI自动识别员工姓名、服务项目、金额、小费、收款方式等信息，一键导入录单。
+    </div>
+
+    ${!s.img?`
+    <label style="display:block;border:2px dashed var(--border);border-radius:var(--r);padding:32px 16px;text-align:center;cursor:pointer;background:var(--s2);transition:border-color .2s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:36px;margin-bottom:10px;">📷</div>
+      <div style="font-size:14px;color:var(--gold);font-weight:600;margin-bottom:4px;">点击拍照 / 选择图片</div>
+      <div style="font-size:11px;color:var(--text2);">支持手写纸条、便利贴、收据截图</div>
+      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="onScanImg(this)">
+    </label>`:`
+    <div style="position:relative;margin-bottom:10px;">
+      <img src="${s.img}" style="width:100%;border-radius:var(--r);border:1px solid var(--border);max-height:260px;object-fit:contain;background:var(--s2);">
+      <button onclick="scanState={img:null,imgB64:null,scanning:false,result:null,error:null};render()"
+        style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border:none;border-radius:50%;width:28px;height:28px;color:#fff;cursor:pointer;font-size:14px;">✕</button>
+    </div>
+    ${s.scanning?`
+    <div style="text-align:center;padding:20px;color:var(--gold);">
+      <div style="font-size:24px;margin-bottom:8px;">🔍</div>
+      <div style="font-size:13px;">AI正在识别纸条内容...</div>
+    </div>`:''}
+    ${s.error?`<div class="warn-box">❌ ${s.error}</div>`:''}
+    ${s.result&&!s.scanning?renderScanResult(s.result):''}
+    ${s.img&&!s.scanning&&!s.result?`
+    <button onclick="doScan()" style="width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:var(--r);color:#0c0e0d;font-size:15px;font-weight:700;cursor:pointer;font-family:'Noto Sans SC',sans-serif;">
+      🔍 开始AI识别
+    </button>`:''}
+    `}
+  </div>
+
+  <div class="card" style="border-color:rgba(201,168,76,.2);">
+    <div class="ctitle" style="color:var(--gold);">📝 纸条格式建议</div>
+    <div style="font-size:12px;color:var(--text2);line-height:2;">
+      员工写纸条时包含以下信息，识别更准确：<br>
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;margin-top:6px;color:var(--text);font-size:12px;line-height:2.2;">
+        员工名：<span style="color:var(--gold);">Tina</span><br>
+        项目：<span style="color:var(--gold);">全身推拿 60分钟</span><br>
+        时间：<span style="color:var(--gold);">2:00-3:00</span><br>
+        收款：<span style="color:var(--gold);">现金 $69</span><br>
+        小费：<span style="color:var(--gold);">现金 $20</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderScanResult(r){
+  // 找匹配的服务ID
+  let matchedSvcId=null,matchedCat='massage';
+  if(r.svcName){
+    const kw=r.svcName.toLowerCase().replace(/\s/g,'');
+    for(const [c,items] of Object.entries(MENUS)){
+      for(const s of items){
+        if(s.n.toLowerCase().replace(/\s/g,'').includes(kw)||kw.includes(s.n.toLowerCase().replace(/\s/g,'').slice(0,4))){
+          matchedSvcId=s.id;matchedCat=c;break;
+        }
+      }
+      if(matchedSvcId)break;
+    }
+  }
+  const svc=matchedSvcId?getSvc(matchedSvcId):null;
+  return`
+  <div style="background:rgba(76,175,125,.07);border:1px solid rgba(76,175,125,.25);border-radius:var(--r);padding:14px;margin-bottom:12px;">
+    <div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:10px;">✓ 识别完成，请核对以下信息</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+      <div><span style="color:var(--text2);">员工：</span><span style="color:var(--text);font-weight:600;">${r.employee||'未识别'}</span></div>
+      <div><span style="color:var(--text2);">日期：</span><span style="color:var(--text);">${r.date||today()}</span></div>
+      <div style="grid-column:1/-1;"><span style="color:var(--text2);">项目：</span><span style="color:var(--gold);font-weight:600;">${r.svcName||'未识别'}${svc?' → 匹配「'+svc.n+'」':' ⚠️ 未匹配菜单'}</span></div>
+      <div><span style="color:var(--text2);">时间：</span><span style="color:var(--text);">${r.timeIn||'—'}${r.timeOut?' – '+r.timeOut:''}</span></div>
+      <div><span style="color:var(--text2);">收款：</span><span style="color:var(--text);">${r.payment||'现金'} $${r.svcAmt||0}</span></div>
+      ${(r.tipCash||r.tipCard)?`<div style="grid-column:1/-1;"><span style="color:var(--text2);">小费：</span><span style="color:var(--green);">${r.tipCash?'现金$'+r.tipCash:''}${r.tipCard?' 刷卡$'+r.tipCard:''}</span></div>`:''}
+      ${r.client?`<div style="grid-column:1/-1;"><span style="color:var(--text2);">客人：</span><span style="color:var(--text);">${r.client}</span></div>`:''}
+    </div>
+  </div>
+  ${r.rawText?`<div style="font-size:10px;color:var(--text2);background:var(--s2);border-radius:6px;padding:8px;margin-bottom:10px;line-height:1.7;">📄 原文：${r.rawText}</div>`:''}
+  <div style="display:flex;gap:8px;">
+    <button onclick="applyScanResult()" style="flex:1;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:var(--r);color:#0c0e0d;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans SC',sans-serif;">
+      ✓ 导入录单页核对
+    </button>
+    <button onclick="scanState.result=null;scanState.img=null;scanState.imgB64=null;render()" style="padding:13px 16px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);cursor:pointer;font-size:13px;font-family:'Noto Sans SC',sans-serif;">
+      重拍
+    </button>
+  </div>`;
+}
+
+function onScanImg(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    scanState.img=e.target.result;
+    scanState.imgB64=e.target.result.split(',')[1];
+    scanState.result=null;scanState.error=null;scanState.scanning=false;
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function doScan(){
+  if(!scanState.imgB64){return;}
+  scanState.scanning=true;scanState.error=null;scanState.result=null;
+  render();
+
+  const menuList=Object.values(MENUS).flat().map(s=>`${s.n}(${s.d},$${s.p})`).join('、');
+  const empList=db.employees.map(e=>e.name).join('、');
+  const prompt=`你是按摩店账本的AI录单助手。请识别这张手写纸条，提取录单信息。
+
+员工名单：${empList}
+服务菜单：${menuList}
+
+请返回JSON格式（只返回JSON，不要其他文字）：
+{
+  "employee": "员工姓名（从名单中匹配）",
+  "date": "日期YYYY-MM-DD（没有则返回null）",
+  "svcName": "服务项目名称（尽量匹配菜单）",
+  "svcAmt": 服务金额数字,
+  "payment": "现金或刷卡",
+  "timeIn": "开始时间HH:MM（没有则null）",
+  "timeOut": "结束时间HH:MM（没有则null）",
+  "tipCash": 现金小费数字或0,
+  "tipCard": 刷卡小费数字或0,
+  "client": "客人姓名（没有则null）",
+  "rawText": "纸条原始内容（你识别到的文字）"
+}`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:'image/jpeg',data:scanState.imgB64}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content.find(c=>c.type==='text')?.text||'';
+    const clean=text.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    scanState.result=parsed;
+    scanState.scanning=false;
+    render();
+  }catch(e){
+    scanState.scanning=false;
+    scanState.error='识别失败，请重试。（'+e.message+')';
+    render();
+  }
+}
+
+render();
+setTimeout(checkBackupReminder, 1500);
+</script>
+</body>
+</html>
